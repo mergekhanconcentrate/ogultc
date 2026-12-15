@@ -1,0 +1,1202 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 14px;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .section {
+      margin-bottom: 14px;
+      border: 1px solid #e6e6e6;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 20px;
+    }
+
+    label {
+      display: block;
+      margin: 8px 0 4px 0;
+      font-weight: 600;
+    }
+
+    input, select, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    input, select {
+      border: 1px solid #ccc;
+    }
+
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-ms-clear {
+      display: none;
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .input-wrap input {
+      margin-bottom: 0;
+      padding-right: 36px;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 36px;
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #888;
+    }
+
+    .eye-btn:hover {
+      color: #333;
+    }
+
+    button {
+      border: none;
+      background: #21a364;
+      color: white;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #f3f3f3;
+      color: #333;
+      border: 1px solid #ddd;
+    }
+
+    .small {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .search-dropdown-wrap {
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .search-input {
+      width: 100% !important;
+      box-sizing: border-box;
+      padding: 8px !important;
+      margin-bottom: 0 !important;
+      border-radius: 6px !important;
+      font-size: 14px !important;
+      border: 1px solid #ccc !important;
+    }
+
+    .search-dropdown-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #ccc;
+      border-top: none;
+      border-radius: 0 0 6px 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 1000;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      display: none;
+    }
+
+    .search-dropdown-list.active {
+      display: block;
+    }
+
+    .search-dropdown-item {
+      padding: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .search-dropdown-item:hover {
+      background-color: #f0f0f0;
+    }
+
+    .search-dropdown-item.selected {
+      background-color: #e8f5e9;
+      font-weight: 600;
+    }
+
+    .tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #e8f5e9;
+      color: #333;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 12px;
+      max-width: 100%;
+      word-break: break-all;
+    }
+
+    .tag-remove {
+      cursor: pointer;
+      font-weight: bold;
+      color: #888;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .tag-remove:hover {
+      color: #d32f2f;
+    }
+
+    .spinner-overlay {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 0;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid #e0e0e0;
+      border-top-color: #21a364;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 14px 0 4px 0;
+      border-top: 1px solid #e6e6e6;
+      font-size: 12px;
+      color: #888;
+    }
+
+    footer .footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    footer .footer-link {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
+    }
+
+    footer .footer-link svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: #21a364;
+    }
+
+    footer a {
+      color: #21a364;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+<div id="spinnerView" class="spinner-overlay">
+  <div class="spinner"></div>
+</div>
+
+<div id="setupView" class="hidden">
+  <div class="section">
+    <label for="apiKeyInput">API Key</label>
+    <div class="input-wrap">
+      <input id="apiKeyInput" type="password" placeholder="Enter your API key">
+      <button type="button" class="eye-btn" id="toggleApiKeyBtn" aria-label="Toggle API key visibility">
+        <svg id="eyeIconSetup" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <button id="saveKeyBtn">Continue</button>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <div class="section">
+    <label for="categorySelect">Category</label>
+    <select id="categorySelect">
+      <option value="indicators">Indicators</option>
+      <option value="calendar">Calendar</option>
+      <option value="forecast">Forecast</option>
+      <option value="markets">Markets</option>
+      <option value="financials">Financials</option>
+      <option value="news">News</option>
+      <option value="comtrade">Comtrade</option>
+      <option value="eurostat">Eurostat</option>
+      <option value="worldbank">World Bank</option>
+      <option value="fred">Federal Reserve</option>
+    </select>
+
+    <label for="actionSelect">Action</label>
+    <select id="actionSelect"></select>
+  </div>
+
+  <div class="section">
+    <div id="fields"></div>
+    <button id="runBtn">Insert Data</button>
+  </div>
+</div>
+
+<div id="settingsView" class="hidden">
+  <h2>Settings</h2>
+  <div class="section">
+    <label for="newApiKeyInput">API Key</label>
+    <div class="input-wrap">
+      <input id="newApiKeyInput" type="password" placeholder="Enter new API key">
+      <button type="button" class="eye-btn" id="toggleNewApiKeyBtn" aria-label="Toggle API key visibility">
+        <svg id="eyeIconSettings" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <button id="updateKeyBtn">Save</button>
+    <button id="removeKeyBtn" class="secondary">Remove Key</button>
+  </div>
+</div>
+
+<script>
+let COUNTRIES = [];
+let INDICATORS = [];
+let TICKERS = [];
+
+const INITIAL_STATE = <?!= JSON.stringify(initialState || {}) ?>;
+
+let hasApiKey = false;
+
+const ACTIONS = {
+  indicators: [
+    {
+      label: 'By Country',
+      fields: ['country'],
+      multiFields: ['country'],
+      build: function (v) {
+        return '/country/' + encodeURIComponent(v.country);
+      }
+    },
+    {
+      label: 'By Indicator',
+      fields: ['indicator'],
+      multiFields: ['indicator'],
+      build: function (v) {
+        return '/country/all/' + encodeURIComponent(v.indicator);
+      }
+    },
+    {
+      label: 'By Ticker',
+      fields: ['ticker'],
+      multiFields: ['ticker'],
+      build: function (v) {
+        return '/country/ticker/' + encodeURIComponent(v.ticker);
+      }
+    },
+    {
+      label: 'Historical',
+      fields: ['country', 'indicator', 'startDate', 'endDate'],
+      multiFields: ['country', 'indicator'],
+      pivot: true,
+      build: function (v) {
+        return '/historical/country/' + encodeURIComponent(v.country) +
+          '/indicator/' + encodeURIComponent(v.indicator) +
+          '/' + v.startDate + '/' + v.endDate;
+      }
+    },
+    {
+      label: 'Ratings',
+      fields: [],
+      build: function () {
+        return '/ratings';
+      }
+    },
+    {
+      label: 'Ratings by Country',
+      fields: ['country'],
+      build: function (v) {
+        return '/ratings/' + encodeURIComponent(v.country);
+      }
+    },
+    {
+      label: 'All Indicators',
+      fields: [],
+      build: function () {
+        return '/indicators';
+      }
+    },
+    {
+      label: 'Updates',
+      fields: [],
+      build: function () {
+        return '/updates';
+      }
+    }
+  ],
+
+  calendar: [
+    {
+      label: 'Latest Events',
+      fields: [],
+      build: function () {
+        return '/calendar';
+      }
+    },
+    {
+      label: 'By Ticker',
+      fields: ['ticker', 'startDate', 'endDate'],
+      build: function (v) {
+        return '/calendar/ticker/' + encodeURIComponent(v.ticker) +
+          '/' + v.startDate + '/' + v.endDate;
+      }
+    },
+    {
+      label: 'By Country and Group',
+      fields: ['country', 'group', 'startDate', 'endDate'],
+      build: function (v) {
+        return '/calendar/country/' + encodeURIComponent(v.country) +
+          '/group/' + encodeURIComponent(v.group) +
+          '/' + v.startDate + '/' + v.endDate;
+      }
+    },
+    {
+      label: 'By Calendar ID',
+      fields: ['calendarId'],
+      build: function (v) {
+        return '/calendar/calendarid/' + encodeURIComponent(v.calendarId);
+      }
+    }
+  ],
+
+  forecast: [
+    {
+      label: 'By Ticker',
+      fields: ['ticker'],
+      build: function (v) {
+        return '/forecast/ticker/' + encodeURIComponent(v.ticker);
+      }
+    },
+    {
+      label: 'By Country and Indicator',
+      fields: ['country', 'indicator'],
+      build: function (v) {
+        return '/forecast/country/' + encodeURIComponent(v.country) +
+          '/indicator/' + encodeURIComponent(v.indicator);
+      }
+    },
+    {
+      label: 'Currencies',
+      fields: [],
+      build: function () {
+        return '/markets/forecasts/currency';
+      }
+    },
+    {
+      label: 'Commodities',
+      fields: [],
+      build: function () {
+        return '/markets/forecasts/commodity';
+      }
+    },
+    {
+      label: 'Bonds',
+      fields: [],
+      build: function () {
+        return '/markets/forecasts/bond';
+      }
+    },
+    {
+      label: 'Crypto',
+      fields: [],
+      build: function () {
+        return '/markets/forecasts/crypto';
+      }
+    },
+    {
+      label: 'Indexes',
+      fields: [],
+      build: function () {
+        return '/markets/forecasts/index';
+      }
+    }
+  ],
+
+  markets: [
+    {
+      label: 'Symbol Snapshot',
+      fields: ['symbol'],
+      build: function (v) {
+        return '/markets/symbol/' + encodeURIComponent(v.symbol);
+      }
+    },
+    {
+      label: 'Historical',
+      fields: ['symbol', 'startDate', 'endDate'],
+      build: function (v) {
+        return '/markets/historical/' + encodeURIComponent(v.symbol) +
+          '?d1=' + encodeURIComponent(v.startDate) +
+          '&d2=' + encodeURIComponent(v.endDate);
+      }
+    },
+    {
+      label: 'Intraday',
+      fields: ['symbol', 'fromDateTime', 'toDateTime'],
+      build: function (v) {
+        return '/markets/intraday/' + encodeURIComponent(v.symbol) +
+          '?d1=' + encodeURIComponent(v.fromDateTime.replace('T', ' ')) +
+          '&d2=' + encodeURIComponent(v.toDateTime.replace('T', ' '));
+      }
+    },
+    {
+      label: 'Commodities',
+      fields: [],
+      build: function () {
+        return '/markets/commodities';
+      }
+    },
+    {
+      label: 'Currencies',
+      fields: [],
+      build: function () {
+        return '/markets/currency';
+      }
+    },
+    {
+      label: 'Crypto',
+      fields: [],
+      build: function () {
+        return '/markets/crypto';
+      }
+    },
+    {
+      label: 'Indexes',
+      fields: [],
+      build: function () {
+        return '/markets/index';
+      }
+    },
+    {
+      label: 'Bonds',
+      fields: [],
+      build: function () {
+        return '/markets/bond';
+      }
+    },
+    {
+      label: 'Peers',
+      fields: ['symbol'],
+      build: function (v) {
+        return '/markets/peers/' + encodeURIComponent(v.symbol);
+      }
+    }
+  ],
+
+  financials: [
+    {
+      label: 'Companies',
+      fields: ['country'],
+      build: function (v) {
+        return '/financials/companies?country=' + encodeURIComponent(v.country);
+      }
+    },
+    {
+      label: 'By Symbol',
+      fields: ['symbol'],
+      build: function (v) {
+        return '/financials/symbol/' + encodeURIComponent(v.symbol);
+      }
+    },
+    {
+      label: 'By Category',
+      fields: ['category'],
+      build: function (v) {
+        return '/financials/category/' + encodeURIComponent(v.category);
+      }
+    },
+    {
+      label: 'Categories',
+      fields: [],
+      build: function () {
+        return '/financials/categories';
+      }
+    },
+    {
+      label: 'Sectors',
+      fields: [],
+      build: function () {
+        return '/sectors';
+      }
+    },
+    {
+      label: 'Earnings Calendar',
+      fields: ['startDate', 'endDate'],
+      build: function (v) {
+        return '/earnings-revenues?d1=' + encodeURIComponent(v.startDate) +
+          '&d2=' + encodeURIComponent(v.endDate);
+      }
+    },
+    {
+      label: 'Earnings by Country',
+      fields: ['country', 'startDate', 'endDate'],
+      build: function (v) {
+        return '/earnings-revenues/country/' + encodeURIComponent(v.country) +
+          '?d1=' + encodeURIComponent(v.startDate) +
+          '&d2=' + encodeURIComponent(v.endDate);
+      }
+    }
+  ],
+
+  news: [
+    {
+      label: 'Latest News',
+      fields: [],
+      build: function () {
+        return '/news';
+      }
+    },
+    {
+      label: 'By Country and Indicator',
+      fields: ['country', 'indicator', 'startDate', 'endDate'],
+      build: function (v) {
+        return '/news/country/' + encodeURIComponent(v.country) +
+          '/' + encodeURIComponent(v.indicator) +
+          '?d1=' + encodeURIComponent(v.startDate) +
+          '&d2=' + encodeURIComponent(v.endDate);
+      }
+    },
+    {
+      label: 'List',
+      fields: ['startIndex', 'listSize'],
+      build: function (v) {
+        return '/news?limit=' + encodeURIComponent(v.listSize) +
+          '&start=' + encodeURIComponent(v.startIndex);
+      }
+    }
+  ],
+
+  comtrade: [
+    {
+      label: 'Historical',
+      fields: ['symbol'],
+      build: function (v) {
+        return '/comtrade/historical/' + encodeURIComponent(v.symbol);
+      }
+    }
+  ],
+
+  eurostat: [
+    {
+      label: 'Countries',
+      fields: [],
+      build: function () {
+        return '/eurostat/countries';
+      }
+    },
+    {
+      label: 'Categories',
+      fields: [],
+      build: function () {
+        return '/eurostat/categories';
+      }
+    },
+    {
+      label: 'By Country',
+      fields: ['country'],
+      build: function (v) {
+        return '/eurostat/country/' + encodeURIComponent(v.country);
+      }
+    },
+    {
+      label: 'Historical',
+      fields: ['symbol', 'startDate', 'endDate'],
+      build: function (v) {
+        return '/eurostat/historical/' + encodeURIComponent(v.symbol) +
+          '?d1=' + encodeURIComponent(v.startDate) +
+          '&d2=' + encodeURIComponent(v.endDate);
+      }
+    }
+  ],
+
+  worldbank: [
+    {
+      label: 'Categories',
+      fields: [],
+      build: function () {
+        return '/worldbank/categories';
+      }
+    },
+    {
+      label: 'By Country',
+      fields: ['country'],
+      build: function (v) {
+        return '/worldbank/country/' + encodeURIComponent(v.country);
+      }
+    },
+    {
+      label: 'By Series Code',
+      fields: ['seriesCode'],
+      build: function (v) {
+        return '/worldbank/indicator?s=' + encodeURIComponent(v.seriesCode);
+      }
+    },
+    {
+      label: 'Historical',
+      fields: ['seriesCode'],
+      build: function (v) {
+        return '/worldbank/historical?s=' + encodeURIComponent(v.seriesCode);
+      }
+    }
+  ],
+
+  fred: [
+    {
+      label: 'States',
+      fields: [],
+      build: function () {
+        return '/fred/states';
+      }
+    },
+    {
+      label: 'Counties',
+      fields: ['state'],
+      build: function (v) {
+        return '/fred/counties/' + encodeURIComponent(v.state);
+      }
+    },
+    {
+      label: 'Historical',
+      fields: ['state', 'startDate', 'endDate'],
+      build: function (v) {
+        return '/fred/historical/' + encodeURIComponent(v.state) +
+          '?d1=' + encodeURIComponent(v.startDate) +
+          '&d2=' + encodeURIComponent(v.endDate);
+      }
+    },
+    {
+      label: 'By Country',
+      fields: ['country'],
+      build: function (v) {
+        return '/fred/snapshot/country/' + encodeURIComponent(v.country);
+      }
+    },
+    {
+      label: 'By Symbol',
+      fields: ['symbol'],
+      build: function (v) {
+        return '/fred/snapshot/symbol/' + encodeURIComponent(v.symbol);
+      }
+    }
+  ]
+};
+
+const FIELD_LABELS = {
+  country: 'Country',
+  indicator: 'Indicator',
+  ticker: 'Ticker',
+  symbol: 'Symbol',
+  group: 'Group',
+  category: 'Category',
+  startDate: 'Start Date',
+  endDate: 'End Date',
+  fromDateTime: 'From Datetime',
+  toDateTime: 'To Datetime',
+  calendarId: 'Calendar ID',
+  startIndex: 'Start Index',
+  listSize: 'List Size',
+  seriesCode: 'Series Code',
+  state: 'State / Series'
+};
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+function showSpinner() {
+  $('spinnerView').classList.remove('hidden');
+  $('setupView').classList.add('hidden');
+  $('appView').classList.add('hidden');
+  $('settingsView').classList.add('hidden');
+}
+
+function hideSpinner() {
+  $('spinnerView').classList.add('hidden');
+}
+
+function show(viewId) {
+  hideSpinner();
+  $('setupView').classList.add('hidden');
+  $('appView').classList.add('hidden');
+  $('settingsView').classList.add('hidden');
+  $(viewId).classList.remove('hidden');
+}
+
+function showSettingsView() {
+  show('settingsView');
+  const input = $('newApiKeyInput');
+  input.value = hasApiKey ? '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : '';
+  input.addEventListener('focus', function onFocus() {
+    if (input.value.startsWith('\u2022')) input.value = '';
+    input.removeEventListener('focus', onFocus);
+  }, { once: true });
+}
+
+function renderActions() {
+  const category = $('categorySelect').value;
+  const actionSelect = $('actionSelect');
+  actionSelect.innerHTML = '';
+
+  ACTIONS[category].forEach(function (action, index) {
+    const option = document.createElement('option');
+    option.value = index;
+    option.textContent = action.label;
+    actionSelect.appendChild(option);
+  });
+
+  renderFields();
+}
+
+var multiSelectState = {};
+
+function createCountryDropdown(multi) {
+  return createSearchDropdown('country', COUNTRIES, 'Search countries...', multi);
+}
+
+function createIndicatorDropdown(multi) {
+  return createSearchDropdown('indicator', INDICATORS, 'Search indicators...', multi);
+}
+
+function createTickerDropdown(multi) {
+  return createSearchDropdown('ticker', TICKERS, 'Search tickers...', multi);
+}
+
+function createSearchDropdown(fieldName, options, placeholder, multi) {
+  var uid = fieldName + '_' + Date.now();
+  if (multi) multiSelectState[fieldName] = multiSelectState[fieldName] || [];
+
+  var wrapper = document.createElement('div');
+  wrapper.className = 'search-dropdown-wrap';
+
+  var tagsDiv = null;
+  if (multi) {
+    tagsDiv = document.createElement('div');
+    tagsDiv.className = 'tags-wrap';
+    tagsDiv.id = 'tags-' + fieldName;
+    wrapper.appendChild(tagsDiv);
+    renderTags(fieldName, options, tagsDiv);
+  }
+
+  var searchInput = document.createElement('input');
+  searchInput.className = 'search-input';
+  searchInput.id = 'field_' + fieldName;
+  searchInput.type = 'text';
+  searchInput.placeholder = placeholder || 'Search...';
+  searchInput.autocomplete = 'off';
+  if (multi) searchInput.dataset.multi = '1';
+
+  var dropdownList = document.createElement('div');
+  dropdownList.className = 'search-dropdown-list';
+  dropdownList.id = 'dropdown-list-' + fieldName;
+
+  wrapper.appendChild(searchInput);
+  wrapper.appendChild(dropdownList);
+
+  searchInput.addEventListener('focus', function () {
+    renderSearchDropdown(fieldName, options, '', multi);
+    dropdownList.classList.add('active');
+  });
+
+  searchInput.addEventListener('input', function () {
+    renderSearchDropdown(fieldName, options, this.value, multi);
+    dropdownList.classList.add('active');
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!wrapper.contains(e.target)) {
+      dropdownList.classList.remove('active');
+    }
+  });
+
+  return wrapper;
+}
+
+function renderTags(fieldName, options, tagsDiv) {
+  if (!tagsDiv) tagsDiv = $('tags-' + fieldName);
+  if (!tagsDiv) return;
+  var selected = multiSelectState[fieldName] || [];
+  tagsDiv.innerHTML = '';
+  selected.forEach(function (val) {
+    var tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = val;
+    var remove = document.createElement('span');
+    remove.className = 'tag-remove';
+    remove.textContent = '\u00d7';
+    remove.addEventListener('click', function () {
+      var arr = multiSelectState[fieldName] || [];
+      multiSelectState[fieldName] = arr.filter(function (v) { return v !== val; });
+      renderTags(fieldName, options);
+      var dl = $('dropdown-list-' + fieldName);
+      if (dl && dl.classList.contains('active')) {
+        var input = $('field_' + fieldName);
+        renderSearchDropdown(fieldName, options, input ? input.value : '', true);
+      }
+    });
+    tag.appendChild(remove);
+    tagsDiv.appendChild(tag);
+  });
+}
+
+function renderSearchDropdown(fieldName, options, searchTerm, multi) {
+  var dropdownList = $('dropdown-list-' + fieldName);
+  if (!dropdownList) return;
+
+  dropdownList.innerHTML = '';
+  var searchLower = searchTerm.toLowerCase();
+  var filtered = (options || []).filter(function (item) {
+    return String(item).toLowerCase().includes(searchLower);
+  });
+
+  var currentInput = $('field_' + fieldName);
+  var selected = multi ? (multiSelectState[fieldName] || []) : [];
+  var currentValue = (!multi && currentInput) ? currentInput.value : '';
+
+  filtered.slice(0, 120).forEach(function (itemValue) {
+    var item = document.createElement('div');
+    item.className = 'search-dropdown-item';
+    if (multi) {
+      if (selected.indexOf(itemValue) >= 0) item.classList.add('selected');
+    } else {
+      if (String(itemValue).toLowerCase() === String(currentValue).toLowerCase()) {
+        item.classList.add('selected');
+      }
+    }
+    item.textContent = itemValue;
+    item.addEventListener('click', function () {
+      if (multi) {
+        var arr = multiSelectState[fieldName] || [];
+        var idx = arr.indexOf(itemValue);
+        if (idx >= 0) {
+          arr.splice(idx, 1);
+        } else {
+          arr.push(itemValue);
+        }
+        multiSelectState[fieldName] = arr;
+        renderTags(fieldName, options);
+        item.classList.toggle('selected');
+        if (currentInput) currentInput.value = '';
+        renderSearchDropdown(fieldName, options, '', true);
+        dropdownList.classList.add('active');
+        if (currentInput) currentInput.focus();
+      } else {
+        if (currentInput) currentInput.value = itemValue;
+        dropdownList.classList.remove('active');
+      }
+    });
+    dropdownList.appendChild(item);
+  });
+
+  if (!filtered.length) {
+    var empty = document.createElement('div');
+    empty.className = 'search-dropdown-item';
+    empty.textContent = 'No matches found';
+    empty.style.color = '#888';
+    empty.style.cursor = 'default';
+    dropdownList.appendChild(empty);
+  }
+}
+
+function renderFields() {
+  var category = $('categorySelect').value;
+  var action = ACTIONS[category][$('actionSelect').value];
+  var fieldsDiv = $('fields');
+  fieldsDiv.innerHTML = '';
+  multiSelectState = {};
+
+  (action.fields || []).forEach(function (field) {
+    const label = document.createElement('label');
+    label.textContent = FIELD_LABELS[field] || field;
+    fieldsDiv.appendChild(label);
+
+    if (field === 'country') {
+      var multiCountry = category === 'indicators' && action.multiFields && action.multiFields.indexOf('country') >= 0;
+      fieldsDiv.appendChild(createCountryDropdown(multiCountry));
+      return;
+    }
+
+    if (field === 'indicator' && INDICATORS.length) {
+      var multiIndicator = category === 'indicators' && action.multiFields && action.multiFields.indexOf('indicator') >= 0;
+      fieldsDiv.appendChild(createIndicatorDropdown(multiIndicator));
+      return;
+    }
+
+    if (field === 'ticker' && TICKERS.length) {
+      var multiTicker = category === 'indicators' && action.multiFields && action.multiFields.indexOf('ticker') >= 0;
+      fieldsDiv.appendChild(createTickerDropdown(multiTicker));
+      return;
+    }
+
+    const input = document.createElement('input');
+    input.id = 'field_' + field;
+
+    if (field === 'startDate' || field === 'endDate') {
+      input.type = 'date';
+      var d = new Date();
+      if (field === 'startDate') d.setDate(d.getDate() - 365);
+      input.value = d.toISOString().slice(0, 10);
+    } else if (field === 'fromDateTime' || field === 'toDateTime') {
+      input.type = 'datetime-local';
+    } else if (field === 'startIndex' || field === 'listSize') {
+      input.type = 'number';
+    } else {
+      input.type = 'text';
+    }
+
+    fieldsDiv.appendChild(input);
+  });
+}
+
+function getFieldValues() {
+  var category = $('categorySelect').value;
+  var action = ACTIONS[category][$('actionSelect').value];
+  var values = {};
+  var multiFields = action.multiFields || [];
+
+  (action.fields || []).forEach(function (field) {
+    if (multiFields.indexOf(field) >= 0 && multiSelectState[field] && multiSelectState[field].length) {
+      values[field] = multiSelectState[field].join(',');
+    } else {
+      values[field] = $('field_' + field).value.trim();
+    }
+  });
+
+  return values;
+}
+
+function runSelectedAction() {
+  const category = $('categorySelect').value;
+  const action = ACTIONS[category][$('actionSelect').value];
+  const values = getFieldValues();
+
+  if (action.fields) {
+    for (const f of action.fields) {
+      if (!values[f]) {
+        alert('Please fill: ' + FIELD_LABELS[f]);
+        return;
+      }
+    }
+  }
+
+  const path = action.build(values);
+  const format = action.pivot ? 'pivot' : 'default';
+  const btn = $('runBtn');
+  btn.disabled = true;
+  showSpinner();
+
+  google.script.run
+    .withSuccessHandler(function () {
+      btn.disabled = false;
+      show('appView');
+    })
+    .withFailureHandler(function (err) {
+      btn.disabled = false;
+      show('appView');
+      alert(err.message);
+    })
+    .runApiRequest(path, format);
+}
+
+function isApiKeyFormatValid(key) {
+  return /^[A-Za-z0-9]{8,64}:[A-Za-z0-9]{8,64}$/.test(key);
+}
+
+function saveFirstKey() {
+  const key = $('apiKeyInput').value.trim();
+  if (!isApiKeyFormatValid(key)) {
+    alert('Invalid API key format. Expected alphanumeric:alphanumeric (for example abc123def456ghi7:xyz987uvw654rst). Please subscribe to a plan at https://tradingeconomics.com/api/pricing.aspx to get an API key.');
+    return;
+  }
+  showSpinner();
+
+  google.script.run
+    .withSuccessHandler(function () {
+      show('appView');
+      $('categorySelect').value = 'indicators';
+      renderActions();
+    })
+    .withFailureHandler(function (err) {
+      show('setupView');
+      alert(err.message);
+    })
+    .saveApiKey(key);
+}
+
+function updateKey() {
+  const key = $('newApiKeyInput').value.trim();
+  if (!isApiKeyFormatValid(key)) {
+    alert('Invalid API key format. Expected alphanumeric:alphanumeric (for example abc123def456ghi7:xyz987uvw654rst). Please subscribe to a plan at https://tradingeconomics.com/api/pricing.aspx to get an API key.');
+    return;
+  }
+  showSpinner();
+
+  google.script.run
+    .withSuccessHandler(function () {
+      hasApiKey = true;
+      show('appView');
+      $('categorySelect').value = 'indicators';
+      renderActions();
+    })
+    .withFailureHandler(function (err) {
+      showSettingsView();
+      alert(err.message);
+    })
+    .saveApiKey(key);
+}
+
+function removeKey() {
+  showSpinner();
+
+  google.script.run
+    .withSuccessHandler(function () {
+      show('setupView');
+    })
+    .withFailureHandler(function (err) {
+      showSettingsView();
+      alert(err.message);
+    })
+    .clearApiKey();
+}
+
+function initialize() {
+  showSpinner();
+
+  google.script.run
+    .withSuccessHandler(function (lookup) {
+      COUNTRIES = Array.isArray(lookup && lookup.countries) ? lookup.countries : [];
+      INDICATORS = Array.isArray(lookup && lookup.indicators) ? lookup.indicators : [];
+      TICKERS = Array.isArray(lookup && lookup.tickers) ? lookup.tickers : [];
+
+      google.script.run
+        .withSuccessHandler(function (state) {
+      if (!state.hasApiKey) {
+        show('setupView');
+        return;
+      }
+
+      hasApiKey = true;
+
+      if (INITIAL_STATE.view === 'settings') {
+        showSettingsView();
+        return;
+      }
+
+      show('appView');
+      renderActions();
+
+      if (INITIAL_STATE.category && ACTIONS[INITIAL_STATE.category]) {
+        $('categorySelect').value = INITIAL_STATE.category;
+        renderActions();
+      }
+    })
+    .withFailureHandler(function (err) {
+      show('setupView');
+      alert(err.message);
+    })
+    .getAppState();
+        })
+        .withFailureHandler(function (err) {
+          show('setupView');
+          alert('Error loading countries/indicators: ' + err.message);
+        })
+        .getLookupData();
+}
+
+$('categorySelect').addEventListener('change', renderActions);
+$('actionSelect').addEventListener('change', renderFields);
+$('runBtn').addEventListener('click', runSelectedAction);
+$('saveKeyBtn').addEventListener('click', saveFirstKey);
+$('updateKeyBtn').addEventListener('click', updateKey);
+$('removeKeyBtn').addEventListener('click', removeKey);
+
+function toggleVisibility(inputId, btnId) {
+  const input = $(inputId);
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  $(btnId).querySelector('svg').style.opacity = isHidden ? '0.4' : '1';
+}
+
+$('toggleApiKeyBtn').addEventListener('click', function () {
+  toggleVisibility('apiKeyInput', 'toggleApiKeyBtn');
+});
+
+$('toggleNewApiKeyBtn').addEventListener('click', function () {
+  toggleVisibility('newApiKeyInput', 'toggleNewApiKeyBtn');
+});
+
+initialize();
+</script>
+
+<footer>
+  <div class="footer-links">
+    <div class="footer-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span><a href="https://tradingeconomics.com/analytics/pricing.aspx?source=google-sheets" target="_blank">Subscribe</a> to a plan. Get <a href="https://developer.tradingeconomics.com/" target="_blank">API key</a>.</span>
+    </div>
+    <div class="footer-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>Read the <a href="https://docs.tradingeconomics.com/" target="_blank">API documentation</a> for available endpoints and parameters.</span>
+    </div>
+    <div class="footer-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>For feedback, <a href="https://tradingeconomics.com/contact.aspx?subject=googleSheets" target="_blank">Contact us</a></span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

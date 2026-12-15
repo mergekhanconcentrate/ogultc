@@ -1,0 +1,55 @@
+// 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+package main
+
+import (
+	"io/ioutil"
+	"log"
+	"net/http"
+	"fmt"
+	"strings"
+)
+
+var apikey = "" // Please subscribe to a plan at https://tradingeconomics.com/api/pricing.aspx to get an API key. 
+
+func main() {
+
+	eurostatCategory("Poverty")
+	eurostatId("24804")
+
+}
+
+func eurostatCategory(category string) {
+	resp, err := http.Get(fmt.Sprint("https://api.tradingeconomics.com/eurostat?category_group=",strings.ReplaceAll(category, " ", "%20"),"&c=", apikey))
+
+	if err != nil {
+		log.Fatalln(err)
+	}
+
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		log.Fatalln(err)
+	}
+	log.Println(string("Eurostat by category group"), "\n")
+
+	log.Println(string(body), "\n")
+
+}
+
+func eurostatId(id string) {
+	resp, err := http.Get(fmt.Sprint("https://api.tradingeconomics.com/eurostat/historical/",id,"?c=", apikey))
+
+	if err != nil {
+		log.Fatalln(err)
+	}
+
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		log.Fatalln(err)
+	}
+	log.Println(string("Eurostat by ID"), "\n")
+
+	log.Println(string(body), "\n")
+
+}
+
+
